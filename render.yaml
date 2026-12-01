@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: nsos-mis
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: bash start.sh
+    healthCheckPath: /login/
+    envVars:
+      - key: DJANGO_ENV
+        value: production
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: nsos-mis.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://nsos-mis.onrender.com
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_LOG_LEVEL
+        value: INFO

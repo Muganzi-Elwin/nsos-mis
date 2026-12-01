@@ -1,0 +1,52 @@
+{% extends 'base.html' %}{% load mis_tags %}{% block content %}<div class="page-heading no-print">
+<div>
+<span class="eyebrow">COMPLETED SALE</span>
+<h1>Sales receipt</h1>
+</div>
+<div class="actions">
+<a class="button secondary" href="{% url 'sales' %}">All sales</a>
+<button type="button" data-print hidden>Print receipt</button>
+</div>
+</div>
+<article class="card receipt">
+<div class="receipt-heading">
+<div>
+<h2>NSOS</h2>
+<p>Nansana Stationery &amp; Office Supplies<br>Nansana, Uganda</p>
+</div>
+<div>
+<strong>NSOS-{{ sale.pk|stringformat:'05d' }}</strong>
+<p>{{ sale.date|date:'d M Y, H:i' }}<br>Issued by: {{ sale.user.username }}</p>
+</div>
+</div>
+<div class="table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Item</th>
+<th class="number">Qty</th>
+<th class="number">Unit price (UGX)</th>
+<th class="number">Amount (UGX)</th>
+</tr>
+</thead>
+<tbody>{% for item in sale.items.all %}<tr>
+<td>{{ item.product.name }}<small>{{ item.product.code }}</small>
+</td>
+<td class="number">{{ item.quantity }}</td>
+<td class="number">{{ item.unit_price|money }}</td>
+<td class="number">{{ item.line_total|money }}</td>
+</tr>{% endfor %}</tbody>
+<tfoot>
+<tr>
+<th colspan="3">Total (UGX)</th>
+<td class="number">
+<strong>{{ sale.total_amount|money }}</strong>
+</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<p class="receipt-note">Thank you for shopping with NSOS.<br>
+<small>Please retain this receipt for your records.</small>
+</p>
+</article>{% endblock %}

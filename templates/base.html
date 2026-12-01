@@ -1,0 +1,66 @@
+{% load static mis_tags %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NSOS Management Information System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'mis/app.css' %}">
+  <script src="{% static 'mis/app.js' %}" defer>
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="topbar no-print">
+  <div class="header-brand">
+    {% if user.is_authenticated %}<button type="button" class="menu-toggle secondary" aria-label="Toggle navigation" aria-controls="main-navigation" aria-expanded="true" hidden>{% include 'mis/icon.html' with name='menu' %}<span>Menu</span>
+</button>{% endif %}
+    <a class="brand" href="{% url 'home' %}">
+<span class="brand-mark">NS</span>
+<span>NSOS<small>Nansana Stationery &amp; Office Supplies</small>
+</span>
+</a>
+  </div>
+  <div class="account">
+    {% if user.is_authenticated %}
+    {% account_identity %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="signout" type="submit" aria-label="Sign out of your account">Sign out</button>
+</form>
+    {% else %}<span class="header-system">NSOS Management Information System</span>{% endif %}
+  </div>
+</header>
+<div class="shell {% if not user.is_authenticated %}signed-out{% endif %}">
+{% if user.is_authenticated %}
+<nav id="main-navigation" class="sidebar no-print" aria-label="Main navigation">
+  <div class="nav-label">Overview</div>
+  {% if is_manager %}{% nav_item 'dashboard' 'Dashboard' 'dashboard' 'dashboard' %}{% endif %}
+  {% if can_inventory %}
+    {% nav_item 'products' 'Inventory' 'inventory' 'inventory' %}
+    {% nav_item 'products' 'Low stock' 'alert' 'inventory' low=True %}
+  {% endif %}
+  {% if can_sell %}
+    <div class="nav-label">Sales</div>
+    {% nav_item 'sale_create' 'New sale' 'sale' 'sale_create' %}
+    {% nav_item 'sales' 'Sales & receipts' 'receipt' 'sales' %}
+  {% endif %}
+  {% if is_manager %}
+    <div class="nav-label">Purchasing</div>
+    {% nav_item 'purchases' 'Purchases' 'purchase' 'purchases' %}
+    {% nav_item 'suppliers' 'Suppliers' 'supplier' 'suppliers' %}
+    <div class="nav-label">Management</div>
+    {% nav_item 'categories' 'Categories' 'category' 'categories' %}
+    {% nav_item 'reports' 'Reports' 'report' 'reports' %}
+    {% nav_item 'users' 'Users & roles' 'users' 'users' %}
+  {% endif %}
+  <div class="sidebar-note">NSOS Management Information System<br>Nansana, Uganda</div>
+</nav>
+{% endif %}
+<main id="main" class="main" tabindex="-1">
+  {% if messages %}<div aria-live="polite" class="message-list">{% for message in messages %}<div class="alert {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+  <footer class="footer no-print">Nansana Stationery &amp; Office Supplies <span>NSOS Management Information System</span>
+</footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}{% load static %}
+{% block title %}New sale · NSOS Management Information System{% endblock %}
+{% block content %}
+<div class="sales-workspace">
+<div class="page-heading"><div><span class="eyebrow">SALES</span><h1>New sale</h1><p class="muted">Find products, build the sale and review before completing.</p></div><a class="button secondary" href="{% url 'sales' %}">Sales history</a></div>
+<p id="cart-unavailable" class="alert info">Sales entry requires JavaScript. Enable it and reload this page. If this message remains, the local sales script could not load; contact your manager.</p>
+{% if formset.is_bound %}<div class="sale-errors" role="alert">{{ formset.non_form_errors }}{% for line in formset %}{% if line.errors %}<div class="alert error">Item {{ forloop.counter }}: {{ line.errors }}</div>{% endif %}{% endfor %}</div>{% endif %}
+{{ catalog|json_script:'sale-catalog' }}
+{{ initial_items|json_script:'sale-initial' }}
+<div id="sale-cart" hidden>
+<section class="card product-picker" aria-labelledby="find-product">
+<h2 id="find-product">Add a product</h2>
+<div class="picker-grid">
+<div class="picker-search"><label for="product-search">Search by name or code</label><input type="search" id="product-search" placeholder="e.g. Blue pen or PN001" autocomplete="off" aria-controls="product-choice"></div>
+<div class="picker-selection"><label for="product-choice">Matching products</label><select id="product-choice" aria-describedby="product-summary"></select></div>
+<div><label for="add-quantity">Quantity</label><input id="add-quantity" type="number" min="1" max="2147483647" step="1" value="1"></div>
+<button type="button" id="add-product">Add to sale</button>
+</div>
+<div id="product-summary" class="product-summary" aria-live="polite">Select a product to see its price and stock.</div>
+</section>
+<p id="cart-feedback" role="status" aria-live="polite"></p>
+<form method="post" id="sale-cart-form">
+{% csrf_token %}{{ formset.management_form }}
+<div id="cart-fields"></div>
+<section class="card" aria-labelledby="sale-items-heading">
+<div class="card-heading heading-row"><h2 id="sale-items-heading">Sale items</h2><span id="item-count">0 products</span></div>
+<p class="cart-scroll-hint">Scroll the table sideways to view quantities, totals and Remove actions.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Sale items"><table class="cart-table"><thead><tr><th scope="col">Product</th><th scope="col" class="number">Unit price (UGX)</th><th scope="col">Quantity</th><th scope="col" class="number">Line total (UGX)</th><th scope="col">Action</th></tr></thead><tbody id="cart-rows"></tbody></table></div>
+</section>
+<section class="card cart-footer" aria-labelledby="total-heading"><div><h2 id="total-heading">Sale total (UGX)</h2><strong id="cart-total" aria-live="polite">0.00</strong><p>Prices and stock are checked again when you complete the sale.</p></div><button type="button" id="review-sale">Review sale</button></section>
+<section id="sale-review" class="card review-panel" aria-labelledby="review-heading" hidden>
+<h2 id="review-heading" tabindex="-1">Confirm this sale</h2><p id="review-summary"></p><p>Check the items above. Completing this sale deducts stock and creates a permanent receipt.</p><div class="actions"><button type="submit" id="complete-sale">Complete sale</button><button type="button" class="secondary" id="edit-sale">Back to editing</button></div>
+</section>
+</form>
+</div>
+</div>
+<script src="{% static 'mis/sale.js' %}" defer></script>
+{% endblock %}

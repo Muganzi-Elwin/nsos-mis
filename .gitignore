@@ -1,0 +1,49 @@
+# Python virtual environment
+.venv/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+
+# Local SQLite database
+db.sqlite3
+db.sqlite3-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+
+# Local database exports and backups
+*.sql
+*.dump
+*.backup
+*.bak
+
+# Collected production static assets
+staticfiles/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python testing files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+
+# Local logs
+*.log
+
+# Optional file-backed SQLite test databases
+test_*.sqlite3*
+
+# Local visual review snapshots and browser profile
+.ui-review/
+
+# Isolated transaction QA databases, browser profiles and evidence
+.qa-runs/

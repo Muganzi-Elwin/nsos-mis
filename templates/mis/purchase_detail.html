@@ -1,0 +1,43 @@
+{% extends 'base.html' %}{% load mis_tags %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">PURCHASE DETAIL</span>
+<h1>PO-{{ purchase.pk|stringformat:'05d' }}</h1>
+<p class="muted">{{ purchase.supplier }} · {{ purchase.date|date:'d M Y, H:i' }} · Recorded by {{ purchase.creator.username }}</p>
+</div>
+<a class="button secondary" href="{% url 'purchases' %}">All purchases</a>
+</div>
+<section class="card">
+<div class="card-heading">
+<span class="badge {% if purchase.status == 'received' %}success{% else %}warning{% endif %}">{{ purchase.get_status_display }}</span>{% if purchase.received_at %}<p>Received {{ purchase.received_at|date:'d M Y, H:i' }}. This purchase is read-only.</p>{% else %}<p>Stock has not been increased.</p>{% endif %}</div>
+<div class="table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Product</th>
+<th class="number">Quantity</th>
+<th class="number">Unit cost (UGX)</th>
+<th class="number">Amount (UGX)</th>
+</tr>
+</thead>
+<tbody>{% for item in purchase.items.all %}<tr>
+<td>{{ item.product }}</td>
+<td class="number">{{ item.quantity }}</td>
+<td class="number">{{ item.unit_cost|money }}</td>
+<td class="number">{{ item.line_total|money }}</td>
+</tr>{% endfor %}</tbody>
+<tfoot>
+<tr>
+<th colspan="3">Total (UGX)</th>
+<td class="number">
+<strong>{{ purchase.total_amount|money }}</strong>
+</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>{% if purchase.status == 'recorded' %}<section class="card form-card">
+<h2>Confirm full receipt</h2>
+<p>Confirm only when every listed item has arrived in full. This action increases inventory once and permanently locks the purchase.</p>
+<form method="post" action="{% url 'purchase_receive' purchase.pk %}">{% csrf_token %}<button type="submit">Confirm all goods received</button>
+</form>
+</section>{% endif %}{% endblock %}

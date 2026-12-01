@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Sign in · NSOS Management Information System{% endblock %}
+{% block content %}
+<div class="login-layout">
+  <section class="login-intro">
+    <span class="eyebrow">NANSANA STATIONERY &amp; OFFICE SUPPLIES</span>
+    <h1>NSOS Management Information System</h1>
+    <p>Sign in to manage sales, stock and purchasing.</p>
+    <div class="login-features">
+<span>{% include 'mis/icon.html' with name='inventory' %} Inventory</span>
+<span>{% include 'mis/icon.html' with name='receipt' %} Sales</span>
+<span>{% include 'mis/icon.html' with name='purchase' %} Purchasing</span>
+</div>
+  </section>
+  <section class="login-card" aria-labelledby="login-heading">
+    <div class="login-symbol">{% include 'mis/icon.html' with name='lock' %}</div>
+    <h2 id="login-heading">Sign in to NSOS</h2>
+    <p class="muted">Enter your account details to continue.</p>
+    <form method="post">
+      {% csrf_token %}
+      {% include 'mis/fields.html' %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button type="submit">Sign in</button>
+    </form>
+    <p class="login-help">Need access? Contact your manager.</p>
+  </section>
+</div>
+{% endblock %}

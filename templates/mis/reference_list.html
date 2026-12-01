@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">REFERENCE DATA</span>
+<h1>{{ title }}</h1>
+<p class="muted">Maintain the information used in inventory and purchasing.</p>
+</div>
+<a class="button" href="{% url create_url %}">Add {% if suppliers %}supplier{% else %}category{% endif %}</a>
+</div>
+<section class="card table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Name</th>{% if suppliers %}<th scope="col">Phone</th>
+<th scope="col">Address</th>{% endif %}<th scope="col">Action</th>
+</tr>
+</thead>
+<tbody>{% for item in page_obj %}<tr>
+<td>
+<strong>{{ item.name }}</strong>
+</td>{% if suppliers %}<td>{{ item.phone|default:'—' }}</td>
+<td>{{ item.address|default:'—' }}</td>{% endif %}<td>
+<a href="{% url edit_url item.pk %}">Edit</a>
+</td>
+</tr>{% empty %}<tr>
+<td colspan="4" class="empty">No records yet.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</section>{% include 'mis/pagination.html' %}{% endblock %}

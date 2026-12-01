@@ -1,0 +1,42 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">{% if purchase %}PURCHASING{% else %}SALES{% endif %}</span>
+<h1>{{ title }}</h1>
+<p class="muted">{% if purchase %}Record all items. Inventory increases only when full receipt is confirmed.{% else %}Choose products and quantities. Current selling prices apply when you complete the sale.{% endif %}</p>
+</div>
+<a class="button secondary" href="{% url back_url %}">Back</a>
+</div>
+<form method="post" class="card transaction-form" data-line-form>{% csrf_token %}{% if form %}<div class="form-card">{% include 'mis/fields.html' %}</div>{% endif %}{{ formset.management_form }}{{ formset.non_form_errors }}<div class="table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Product / selling price / stock</th>
+<th class="quantity-column">Quantity</th>{% if purchase %}<th scope="col">Unit cost (UGX)</th>{% endif %}<th scope="col">Exclude item</th>
+</tr>
+</thead>
+<tbody data-line-body>{% for line in formset %}<tr>
+<td>{{ line.non_field_errors }}{{ line.product.errors }}<label class="sr-only" for="{{ line.product.id_for_label }}">Product {{ forloop.counter }}</label>{{ line.product }}</td>
+<td>{{ line.quantity.errors }}<label class="sr-only" for="{{ line.quantity.id_for_label }}">Quantity {{ forloop.counter }}</label>{{ line.quantity }}</td>{% if purchase %}<td>{{ line.unit_cost.errors }}<label class="sr-only" for="{{ line.unit_cost.id_for_label }}">Unit cost {{ forloop.counter }}</label>{{ line.unit_cost }}</td>{% endif %}<td>
+<label class="check">{{ line.DELETE }} Exclude</label>
+</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<template id="empty-line">
+<tr>
+<td>
+<label class="sr-only" for="{{ formset.empty_form.product.id_for_label }}">Product</label>{{ formset.empty_form.product }}</td>
+<td>
+<label class="sr-only" for="{{ formset.empty_form.quantity.id_for_label }}">Quantity</label>{{ formset.empty_form.quantity }}</td>{% if purchase %}<td>
+<label class="sr-only" for="{{ formset.empty_form.unit_cost.id_for_label }}">Unit cost</label>{{ formset.empty_form.unit_cost }}</td>{% endif %}<td>
+<label class="check">{{ formset.empty_form.DELETE }} Exclude</label>
+</td>
+</tr>
+</template>
+<div class="transaction-bottom">
+<button class="secondary" type="button" data-add-line hidden>Add another product</button>
+<p class="muted">Leave unused lines blank. Use Exclude to exclude an entered line. Up to 100 products.</p>
+<div class="alert info">{% if purchase %}Recorded purchases cannot be edited. Review the supplier, quantities and costs before saving.{% else %}Completing a sale deducts stock immediately and creates a permanent receipt. Review the products and quantities before saving.{% endif %}</div>
+<button type="submit">{% if purchase %}Record purchase{% else %}Complete sale{% endif %}</button>
+</div>
+</form>{% endblock %}

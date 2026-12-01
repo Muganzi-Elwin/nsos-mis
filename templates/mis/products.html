@@ -1,0 +1,58 @@
+{% extends 'base.html' %}{% load mis_tags %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">INVENTORY</span>
+<h1>{% if low %}Low-stock inventory{% else %}Product inventory{% endif %}</h1>
+<p class="muted">{{ page_obj.paginator.count }} matching products · Stock updates through sales and receipts.</p>
+</div>{% if is_manager %}<a class="button" href="{% url 'product_create' %}">Add product</a>{% endif %}</div>
+<form class="filters card" method="get">
+<div class="grow">
+<label for="q">Search inventory</label>
+<input id="q" name="q" value="{{ query }}" placeholder="Code, product or category">
+</div>
+<div>
+<label for="category">Category</label>
+<select id="category" name="category">
+<option value="">All categories</option>{% for category in categories %}<option value="{{ category.pk }}" {% if selected_category == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
+</div>
+<div>
+<label for="status">Status</label>
+<select id="status" name="status">
+<option value="active" {% if status == 'active' %}selected{% endif %}>Active</option>
+<option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Inactive</option>
+<option value="all" {% if status == 'all' %}selected{% endif %}>All</option>
+</select>
+</div>
+<label class="check">
+<input type="checkbox" name="low" value="1" {% if low %}checked{% endif %}> Low stock only</label>
+<button type="submit">Search</button>
+<a href="{% url 'products' %}">Clear</a>
+</form>
+<section class="card table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Product</th>
+<th scope="col">Category</th>
+<th scope="col" class="number">Price (UGX)</th>
+<th scope="col" class="number">Stock</th>
+<th scope="col" class="number">Reorder level</th>
+<th scope="col">Status</th>{% if is_manager %}<th scope="col">Action</th>{% endif %}</tr>
+</thead>
+<tbody>{% for product in page_obj %}<tr>
+<td>
+<strong>{{ product.name }}</strong>
+<small>{{ product.code }}</small>
+</td>
+<td>{{ product.category }}</td>
+<td class="number">{{ product.selling_price|money }}</td>
+<td class="number">
+<strong>{{ product.current_stock }}</strong>
+</td>
+<td class="number">{{ product.reorder_level }}</td>
+<td>{% if not product.is_active %}<span class="badge neutral">Inactive</span>{% elif product.current_stock <= product.reorder_level %}<span class="badge warning">Low stock</span>{% else %}<span class="badge success">In stock</span>{% endif %}</td>{% if is_manager %}<td>
+<a href="{% url 'product_edit' product.pk %}">Edit</a>
+</td>{% endif %}</tr>{% empty %}<tr>
+<td colspan="7" class="empty">No matching products. Try another search or add a product.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</section>{% include 'mis/pagination.html' %}{% endblock %}

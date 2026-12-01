@@ -1,0 +1,109 @@
+{% extends 'base.html' %}{% load mis_tags %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">MANAGEMENT</span>
+<h1>Reports</h1>
+<p class="muted">Inclusive Kampala dates. Leave dates blank for all history. Purchases are filtered by recording date.</p>
+</div>
+<button type="button" data-print hidden>Print reports</button>
+</div>
+<form class="filters card no-print" method="get">{{ form.non_field_errors }}{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<button type="submit">Apply dates</button>
+<a href="{% url 'reports' %}">Clear</a>
+</form>{% if valid %}<p>Period: {{ form.cleaned_data.start|date:'d M Y'|default:'Beginning of records' }} to {{ form.cleaned_data.end|date:'d M Y'|default:'Present' }}</p>
+<div class="metrics">
+<section class="card metric">
+<span>Sales (UGX)</span>
+<strong>{{ sales_total|money }}</strong>
+<small>{{ sales_count }} completed sales</small>
+</section>
+<section class="card metric">
+<span>All purchases (UGX)</span>
+<strong>{{ purchase_total|money }}</strong>
+<small>Recorded and received</small>
+</section>
+<section class="card metric">
+<span>Received purchases (UGX)</span>
+<strong>{{ received_total|money }}</strong>
+<small>Subset of purchases in period</small>
+</section>
+</div>
+<section class="card">
+<div class="card-heading">
+<h2>Sales report</h2>
+</div>
+<div class="table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Receipt</th>
+<th scope="col">Date</th>
+<th scope="col">Issued by</th>
+<th class="number">Total (UGX)</th>
+</tr>
+</thead>
+<tbody>{% for sale in sales_page %}<tr>
+<td>
+<a href="{% url 'receipt' sale.pk %}">NSOS-{{ sale.pk|stringformat:'05d' }}</a>
+</td>
+<td>{{ sale.date|date:'d M Y, H:i' }}</td>
+<td>{{ sale.user.username }}</td>
+<td class="number">{{ sale.total_amount|money }}</td>
+</tr>{% empty %}<tr>
+<td colspan="4" class="empty">No sales in this period.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>{% include 'mis/pagination.html' with page_obj=sales_page page_key='sales_page' %}</section>
+<section class="card">
+<div class="card-heading">
+<h2>Best sellers</h2>
+<p class="muted">Top 20 products by units sold. Revenue uses transaction price snapshots.</p>
+</div>
+<div class="table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Product</th>
+<th class="number">Units sold</th>
+<th class="number">Revenue (UGX)</th>
+</tr>
+</thead>
+<tbody>{% for row in best_sellers %}<tr>
+<td>{{ row.product__name }}<small>{{ row.product__code }}</small>
+</td>
+<td class="number">{{ row.units }}</td>
+<td class="number">{{ row.revenue|money }}</td>
+</tr>{% empty %}<tr>
+<td colspan="3" class="empty">No products sold in this period.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+</section>
+<section class="card">
+<div class="card-heading">
+<h2>Purchasing report</h2>
+</div>
+<div class="table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Purchase</th>
+<th scope="col">Recorded</th>
+<th scope="col">Supplier</th>
+<th scope="col">Status / received</th>
+<th class="number">Total (UGX)</th>
+</tr>
+</thead>
+<tbody>{% for purchase in purchases_page %}<tr>
+<td>
+<a href="{% url 'purchase_detail' purchase.pk %}">PO-{{ purchase.pk|stringformat:'05d' }}</a>
+</td>
+<td>{{ purchase.date|date:'d M Y' }}</td>
+<td>{{ purchase.supplier }}</td>
+<td>{{ purchase.get_status_display }}<small>{{ purchase.received_at|date:'d M Y, H:i'|default:'Awaiting receipt' }}</small>
+</td>
+<td class="number">{{ purchase.total_amount|money }}</td>
+</tr>{% empty %}<tr>
+<td colspan="5" class="empty">No purchases in this period.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>{% include 'mis/pagination.html' with page_obj=purchases_page page_key='purchases_page' %}</section>
+<p class="muted">Totals cover all matching records. Tables show 25 records per page; printing includes the displayed pages only.</p>{% endif %}{% endblock %}

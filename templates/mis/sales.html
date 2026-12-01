@@ -1,0 +1,31 @@
+{% extends 'base.html' %}{% load mis_tags %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">SALES</span>
+<h1>{% if is_manager %}Sales history{% else %}My sales{% endif %}</h1>
+<p class="muted">Completed sales are permanent. Open any receipt to print it.</p>
+</div>
+<a class="button" href="{% url 'sale_create' %}">New sale</a>
+</div>
+<p class="cart-scroll-hint">Scroll the table sideways to view all receipt details.</p>
+<section class="card table-wrap" role="region" aria-label="Sales history" tabindex="0">
+<table class="sales-history-table">
+<thead>
+<tr>
+<th scope="col">Receipt</th>
+<th scope="col">Date</th>
+<th scope="col">Issued by</th>
+<th class="number">Total (UGX)</th>
+</tr>
+</thead>
+<tbody>{% for sale in page_obj %}<tr>
+<td>
+<a href="{% url 'receipt' sale.pk %}">NSOS-{{ sale.pk|stringformat:'05d' }}</a>
+</td>
+<td>{{ sale.date|date:'d M Y, H:i' }}</td>
+<td>{{ sale.user.username }}</td>
+<td class="number">{{ sale.total_amount|money }}</td>
+</tr>{% empty %}<tr>
+<td colspan="4" class="empty">No sales to display.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</section>{% include 'mis/pagination.html' %}{% endblock %}

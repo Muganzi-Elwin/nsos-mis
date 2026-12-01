@@ -1,0 +1,28 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">ACCESS CONTROL</span>
+<h1>Users & roles</h1>
+<p class="muted">Manage staff access and responsibilities. Deactivate users to preserve transaction history.</p>
+</div>
+<a class="button" href="{% url 'user_create' %}">Add user</a>
+</div>
+<section class="card table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Username</th>
+<th scope="col">Name</th>
+<th scope="col">Role</th>
+<th scope="col">Status</th>
+<th scope="col">Actions</th>
+</tr>
+</thead>
+<tbody>{% for account in page_obj %}<tr>
+<td>{{ account.username }}</td>
+<td>{{ account.get_full_name|default:'—' }}</td>
+<td>{% if account.is_superuser %}Superuser{% else %}{% for group in account.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}Unassigned{% endfor %}{% endif %}</td>
+<td>{% if account.is_active %}Active{% else %}Inactive{% endif %}</td>
+<td>{% if not account.is_superuser %}<a href="{% url 'user_edit' account.pk %}">Edit role / status</a> · <a href="{% url 'user_password' account.pk %}">Set password</a>{% else %}Administrator account{% endif %}</td>
+</tr>{% endfor %}</tbody>
+</table>
+</section>{% include 'mis/pagination.html' %}{% endblock %}

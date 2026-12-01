@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">WORKSPACE</span>
+<h1>{{ title }}</h1>
+</div>
+<a class="button secondary" href="{% url back_url %}">Back</a>
+</div>
+<section class="card form-card">
+<form method="post">{% csrf_token %}{% include 'mis/fields.html' %}<div class="actions">
+<button type="submit">Save</button>
+<a href="{% url back_url %}">Cancel</a>
+</div>
+</form>
+</section>{% endblock %}

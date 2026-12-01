@@ -1,0 +1,36 @@
+{% extends 'base.html' %}{% load mis_tags %}{% block content %}<div class="page-heading">
+<div>
+<span class="eyebrow">PURCHASING</span>
+<h1>Purchases</h1>
+<p class="muted">Recorded orders and confirmed full receipts.</p>
+</div>
+<a class="button" href="{% url 'purchase_create' %}">Record purchase</a>
+</div>
+<section class="card table-wrap" role="region" aria-label="Scrollable data table" tabindex="0">
+<table>
+<thead>
+<tr>
+<th scope="col">Reference</th>
+<th scope="col">Date</th>
+<th scope="col">Supplier</th>
+<th scope="col">Status</th>
+<th class="number">Total (UGX)</th>
+<th scope="col">Recorded by</th>
+</tr>
+</thead>
+<tbody>{% for purchase in page_obj %}<tr>
+<td>
+<a href="{% url 'purchase_detail' purchase.pk %}">PO-{{ purchase.pk|stringformat:'05d' }}</a>
+</td>
+<td>{{ purchase.date|date:'d M Y, H:i' }}</td>
+<td>{{ purchase.supplier }}</td>
+<td>
+<span class="badge {% if purchase.status == 'received' %}success{% else %}warning{% endif %}">{{ purchase.get_status_display }}</span>
+</td>
+<td class="number">{{ purchase.total_amount|money }}</td>
+<td>{{ purchase.creator.username }}</td>
+</tr>{% empty %}<tr>
+<td colspan="6" class="empty">No purchases recorded yet.</td>
+</tr>{% endfor %}</tbody>
+</table>
+</section>{% include 'mis/pagination.html' %}{% endblock %}
