@@ -1,4 +1,22 @@
 "use strict";
+// Only the login template opts in. Without JavaScript the password stays masked.
+document.querySelectorAll('[data-login-password]').forEach((field) => {
+  const input = field.querySelector('input');
+  const button = field.querySelector('.password-toggle');
+  const showIcon = button.querySelector('[data-password-show]');
+  const hideIcon = button.querySelector('[data-password-hide]');
+  const setVisible = (visible) => {
+    input.type = visible ? 'text' : 'password';
+    button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    showIcon.hidden = visible;
+    hideIcon.hidden = !visible;
+  };
+  setVisible(false);
+  button.addEventListener('click', () => setVisible(input.type === 'password'));
+  window.addEventListener('pageshow', () => setVisible(false));
+  button.hidden = false;
+});
+
 document.querySelectorAll("[data-print]").forEach((button) => {
   button.hidden = false;
   button.addEventListener("click", () => window.print());

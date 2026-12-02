@@ -18,7 +18,7 @@
     <p class="muted">Enter your account details to continue.</p>
     <form method="post">
       {% csrf_token %}
-      {% include 'mis/fields.html' %}
+      {% include 'mis/fields.html' with login_password_toggle=True %}
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
       <button type="submit">Sign in</button>
     </form>
