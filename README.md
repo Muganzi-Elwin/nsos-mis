@@ -1,87 +1,26 @@
 # NSOS Management Information System
 
-**Business:** Nansana Stationery & Office Supplies (**NSOS**)
+The NSOS Management Information System is a Django application for **Nansana
+Stationery & Office Supplies (NSOS)**. It supports stock control, purchasing,
+sales and operational reporting for a small retail business.
 
-The NSOS Management Information System is a Django application for managing
-stationery inventory, purchasing, sales and operational reports. It addresses
-the case-study need for consistent stock records, controlled goods receipt and
-traceable sales in a small retail business.
+**Live application:** [nsos-mis.onrender.com](https://nsos-mis.onrender.com)
 
 This is an academic case study for Bugema University. Seeded suppliers, products
-and transactions are illustrative records; they do not represent verified
-business contacts, fieldwork or current trading data.
+and transactions are illustrative records, not verified business contacts or
+current trading data. The examination report, User Manual, Technical
+Documentation and system diagrams are maintained separately from this source
+repository.
 
-## Objectives
+## Functional modules
 
-- Maintain searchable product and supplier records.
-- Reconcile inventory through recorded purchases and completed sales.
-- Enforce role-based access for managers, cashiers and storekeepers.
-- Provide printable receipts, low-stock information and date-filtered reports.
-
-## Features
-
-- Product, category and supplier management.
-- Multi-line purchases; stock increases only after a confirmed full receipt.
-- Multi-product sales with server-validated prices, totals and stock deductions.
-- Immutable transaction history, printable receipts and price snapshots.
-- Manager dashboard, low-stock view, sales summaries, best sellers and purchase
-  reports.
-- Role-specific access using Django Users, Groups and Permissions.
-
-See [implementation status](docs/IMPLEMENTATION_STATUS.md) for requirement and
-test evidence.
-
-## Technology and architecture
-
-- Python 3.12 and Django 5.2.
-- Django templates, local CSS and lightweight local JavaScript; no frontend
-  framework or CDN is required.
-- SQLite for local development and tests; PostgreSQL for hosted deployment.
-- Django ORM and built-in authentication, Groups and Permissions.
-- WhiteNoise for production static files and Gunicorn as the WSGI server.
-
-This is a layered Django monolith. `config/` contains settings and URL
-configuration. `mis/` contains models, forms, views, role permissions and
-reports. `mis/services.py` is the transactional boundary for stock changes.
-Templates and local assets are in `templates/` and `static/`.
-
-## Installation and local use
-
-Create a virtual environment and install dependencies:
-
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python manage.py migrate
-```
-
-The repository does not include the local SQLite database. To load illustrative
-records into a fresh database, supply a unique local-only password without
-placing it in shell history:
-
-```bash
-read -s -p 'Local sample account password: ' NSOS_DEMO_PASSWORD; export NSOS_DEMO_PASSWORD; echo
-.venv/bin/python manage.py seed_demo
-unset NSOS_DEMO_PASSWORD
-```
-
-The command creates manager, cashier and storekeeper accounts, sample products,
-suppliers, purchases and sales. It does not reset existing accounts or
-transactions. On repeat runs it leaves seeded transactions intact; it refuses
-partial username conflicts and existing business data without all three demo
-accounts.
-The sample password is local only; never reuse it in a hosted deployment.
-
-Start the development server:
-
-```bash
-.venv/bin/python manage.py runserver 127.0.0.1:8000
-```
-
-Open http://127.0.0.1:8000/. Local development uses SQLite and serves local
-assets. The development secret key is ephemeral unless `DJANGO_SECRET_KEY` is
-set; production requires a stable environment-supplied key. See
-[deployment instructions](docs/DEPLOYMENT.md) for Render and Neon setup.
+| Module | Main functions |
+| --- | --- |
+| Inventory management | Product and category records, search, stock balances and low-stock information |
+| Supplier and purchase management | Supplier records, multi-line purchases and stock updates on confirmed receipt |
+| Sales management | Multi-product sales, stock validation, transaction history and printable receipts |
+| Reporting and dashboard | Daily summaries, date-filtered sales and purchase reports, and best-selling products |
+| User and access management | Staff accounts, authentication and role-based permissions |
 
 ## User roles
 
@@ -91,47 +30,125 @@ set; production requires a stable environment-supplied key. See
 | Cashier | Product inventory, new sales, own sales and receipts |
 | Storekeeper | Product inventory and low-stock information |
 
-Managers create or update staff accounts through **Users & roles**. For an
-empty hosted database, `python manage.py create_demo_users` creates only missing
-role accounts using separate environment-supplied passwords.
+Managers create and update staff accounts through **Users & roles**.
 
-## Testing and quality checks
+## Technology stack
+
+- Python 3.12 and Django 5.2, with pinned dependencies in `requirements.txt`.
+- Django templates, local CSS and JavaScript; no frontend framework or CDN.
+- SQLite for local development and testing; Neon PostgreSQL for hosted use.
+- Django ORM and built-in authentication, Groups and Permissions.
+- Gunicorn and WhiteNoise for production serving and static files.
+- Render hosting, configured through `render.yaml`, `build.sh` and `start.sh`.
+
+`config/` contains project settings and routing. `mis/` contains application
+logic, database migrations, management commands and automated tests. Templates
+and assets are in `templates/` and `static/`; `scripts/` contains supporting
+browser checks and local review tools.
+
+## Local installation
+
+The following commands use Bash and Python 3.12:
 
 ```bash
-.venv/bin/python manage.py check
-.venv/bin/python manage.py makemigrations --check --dry-run
-.venv/bin/python manage.py test --noinput
+git clone https://github.com/Muganzi-Elwin/nsos-mis.git
+cd nsos-mis
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+
+# Use local SQLite and development settings in this shell.
+export DATABASE_URL='' DJANGO_ENV=development DJANGO_DEBUG=1 RENDER=false
+unset DJANGO_SECRET_KEY RENDER_EXTERNAL_HOSTNAME NSOS_TEST_DATABASE
+
+.venv/bin/python manage.py migrate
 ```
 
-The current automated suite contains 88 tests. It covers model constraints,
-roles and permissions, purchases, sale totals, stock consistency, concurrency,
-receipts, reporting and repeated seeding. An additional disk-backed SQLite
-concurrency run can use a disposable file:
+Migrations create the local `db.sqlite3` database, which is excluded from Git.
+Development uses an ephemeral signing key unless `DJANGO_SECRET_KEY` is supplied.
+`.env.example` documents the environment variables; the application does not
+automatically load `.env` files.
+
+### Local demonstration data
+
+In the same shell, supply a unique local password interactively and seed a fresh
+database:
 
 ```bash
-NSOS_TEST_DATABASE=/tmp/nsos-concurrency.sqlite3 \
-  .venv/bin/python manage.py test mis.tests.test_concurrency --noinput
+read -r -s -p 'Local sample account password: ' NSOS_DEMO_PASSWORD
+echo
+export NSOS_DEMO_PASSWORD
+.venv/bin/python manage.py seed_demo
+unset NSOS_DEMO_PASSWORD
 ```
 
-Tests create and remove their own test database. Do not set `NSOS_TEST_DATABASE`
-to `db.sqlite3` or another database containing records.
+This creates the `manager`, `cashier` and `storekeeper` accounts, together with
+sample products, suppliers, purchases and sales. The password must meet Django's
+validation rules and must not be reused for hosted accounts. Repeat runs preserve
+existing passwords and transactions; partial account conflicts or existing
+business data without all three demonstration accounts stop the command.
 
-## Deployment
+### Application startup
 
-The repository includes `render.yaml`, `build.sh` and `start.sh`. The build
-installs pinned packages and collects static assets; startup applies migrations
-and launches Gunicorn. Configure Neon PostgreSQL through `DATABASE_URL`, and set
-the production secret and host/origin variables in Render. Follow
-[the deployment guide](docs/DEPLOYMENT.md) before launching a hosted service.
+```bash
+.venv/bin/python manage.py runserver 127.0.0.1:8000
+```
+
+Open [localhost:8000](http://127.0.0.1:8000/) and sign in using a local account.
+
+## Testing
+
+Run the system checks, migration-drift check and complete regression suite with
+local settings:
+
+```bash
+(
+  export DATABASE_URL='' DJANGO_ENV=development DJANGO_DEBUG=1 RENDER=false
+  export DJANGO_SETTINGS_MODULE=config.settings
+  unset DJANGO_SECRET_KEY RENDER_EXTERNAL_HOSTNAME NSOS_TEST_DATABASE
+  .venv/bin/python manage.py check
+  .venv/bin/python manage.py makemigrations --check --dry-run
+  .venv/bin/python manage.py test --noinput
+)
+```
+
+The suite covers permissions, authentication, purchases, sales, stock consistency,
+concurrency, receipts, reporting, seeding and login controls. Django uses a
+separate test database; the default SQLite test database is in memory. For tests
+against a temporary SQLite file, set `NSOS_TEST_DATABASE` to a new disposable
+path, never an existing database containing records. Optional browser checks in
+`scripts/` require Firefox and write evidence to ignored local directories.
+
+## Production deployment
+
+The application is deployed on Render at the live URL above. To deploy a separate
+instance, connect the repository using the included Render Blueprint and provide
+the Neon `DATABASE_URL` through Render's secret environment settings. The
+Blueprint generates `DJANGO_SECRET_KEY` and sets production mode with debugging
+disabled. Use a distinct stable signing key for each hosted instance.
+
+For a different service hostname, configure `ALLOWED_HOSTS` and
+`CSRF_TRUSTED_ORIGINS` to match its HTTPS address; the Render hostname is also
+recognised automatically. The build installs dependencies and collects static
+files. Startup applies migrations and launches Gunicorn, with WhiteNoise serving
+static assets.
+
+For initial role accounts on a fresh hosted database, temporarily supply separate
+`NSOS_MANAGER_PASSWORD`, `NSOS_CASHIER_PASSWORD` and `NSOS_STOREKEEPER_PASSWORD`
+values through Render, then run `python manage.py create_demo_users` in the
+service shell. This creates missing accounts without resetting existing
+passwords. Remove those temporary environment values afterwards. Keep credentials,
+database exports and populated environment files outside Git, and arrange
+database backups separately.
 
 ## Scope and limitations
 
-Stock changes are atomic and can never reduce inventory below zero. A purchase
-affects stock only once, after receipt; completed sales and received purchases
-cannot be edited through the normal interface. SQLite serializes writers and may
-ask a user to retry under contention. Refunds, returns, partial receipts, stock
-adjustments and transaction editing are outside the current scope.
+Stock changes are atomic and enforce non-negative balances. Purchases increase
+stock only once, on full receipt. Completed sales and received purchases cannot
+be edited through the normal interface. SQLite serialises writers and may ask a
+user to retry under contention.
 
-PostgreSQL settings, static collection and Gunicorn startup have been checked
-locally, but no live Neon database or Render service has been provisioned. Verify
-hosted database behavior, backups and operational settings before production use.
+Refunds, returns, partial receipts, manual stock adjustments and transaction
+editing are outside the current scope. Automated tests run locally against
+SQLite; they do not establish PostgreSQL load capacity or backup recovery.
+Full browser, printing and accessibility coverage remains outside the automated
+suite.
